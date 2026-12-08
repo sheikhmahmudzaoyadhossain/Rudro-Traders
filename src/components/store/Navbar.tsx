@@ -2,22 +2,33 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  Globe,
   Heart,
   Menu,
+  Moon,
   Search,
-  ShoppingBag,
   ShieldCheck,
-  Truck,
+  ShoppingBag,
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/categories", label: "Categories" },
+  { href: "/track-order", label: "Track Order" },
+  { href: "/wishlist", label: "Wishlist" },
+];
 
 export function Navbar() {
   const { cartCount, wishlist, setIsCartOpen } = useStore();
   const [search, setSearch] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [lang, setLang] = useState<"EN" | "BN">("EN");
+  const pathname = usePathname();
   const router = useRouter();
 
   const handleSearch = (e: React.FormEvent) => {
@@ -29,68 +40,76 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-pink-100 shadow-sm no-print">
-      {/* Top Announcement Bar */}
-      <div className="bg-[#C8105B] text-white text-xs py-1.5 px-4 text-center font-medium tracking-wide">
-        100% Authentic Cosmetics, Skincare &amp; Baby Care • Use Code{" "}
-        <span className="font-bold text-[#FFE8A3]">RUDRO10</span> for 10% Off • Cash on Delivery Nationwide
-      </div>
-
-      {/* Main Header */}
-      <div className="max-w-7xl mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-50 w-full bg-white/85 backdrop-blur-xl border-b border-neutral-200/70 transition-all no-print">
+      {/* Row 1: Brand, Search, Actions (64px) */}
+      <div className="mx-auto max-w-7xl h-16 px-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="md:hidden p-2 rounded-lg text-[#1E293B] hover:bg-[#FFF7FA]"
+            className="md:hidden p-2 rounded-xl hover:bg-neutral-100 text-[#0a0a0a]"
             aria-label="Toggle menu"
           >
             {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-          <Link href="/" className="flex items-center shrink-0">
+          <Link href="/" className="flex items-center shrink-0 group">
             <img
               src="/logo.png"
               alt="Rudro Traders"
-              className="h-10 md:h-12 w-auto object-contain"
+              className="h-10 md:h-11 w-auto object-contain group-hover:opacity-85 transition-opacity"
             />
           </Link>
         </div>
 
-        {/* Desktop Search */}
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md relative">
+        {/* Center Search Pill (exact 44px height, 16px radius, 36x36 button) */}
+        <form
+          onSubmit={handleSearch}
+          className="hidden md:flex flex-1 max-w-xl items-center h-11 pl-4 pr-1 bg-[#f4f4f5] rounded-2xl border border-transparent focus-within:border-neutral-300 transition"
+        >
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search lipsticks, serums, baby lotion..."
-            className="w-full pl-4 pr-11 py-2.5 rounded-full border border-slate-200 bg-[#FFF7FA]/60 text-sm focus:outline-none focus:border-[#C8105B] transition"
+            placeholder="Search cosmetics, skincare, baby care..."
+            className="flex-1 bg-transparent text-sm outline-none border-none font-medium text-[#0a0a0a] placeholder:text-neutral-400"
           />
           <button
             type="submit"
-            className="absolute right-1.5 top-1.5 p-1.5 rounded-full bg-[#C8105B] text-white hover:bg-[#a50c4a] transition"
+            className="flex items-center justify-center h-9 w-9 rounded-xl bg-[#0a0a0a] hover:bg-[#C8105B] text-white shadow-sm transition shrink-0"
             aria-label="Search"
           >
             <Search className="w-4 h-4" />
           </button>
         </form>
 
-        {/* Action Icons */}
-        <div className="flex items-center gap-2 md:gap-4">
-          <Link
-            href="/track-order"
-            className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[#0D8A8A] hover:text-[#C8105B] transition"
-          >
-            <Truck className="w-4 h-4" />
-            <span>Track Order</span>
-          </Link>
+        {/* Right Action Controls */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="hidden sm:flex items-center h-10 rounded-2xl overflow-hidden bg-[#f4f4f5] border border-neutral-200/70">
+            <button
+              type="button"
+              onClick={() => document.documentElement.classList.toggle("dark")}
+              className="flex h-full w-10 items-center justify-center hover:bg-neutral-200/60 transition border-r border-neutral-200/70 text-neutral-600"
+              aria-label="Toggle theme"
+            >
+              <Moon className="w-[17px] h-[17px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang(lang === "EN" ? "BN" : "EN")}
+              className="flex h-full w-10 items-center justify-center hover:bg-neutral-200/60 transition text-neutral-600 text-xs font-bold"
+              title="Language"
+            >
+              <Globe className="w-[17px] h-[17px]" />
+            </button>
+          </div>
 
           <Link
             href="/wishlist"
-            className="relative p-2 rounded-full hover:bg-[#FFF7FA] text-[#1E293B] transition"
+            className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f4f4f5] hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition"
             aria-label="Wishlist"
           >
-            <Heart className="w-5 h-5" />
+            <Heart className="w-[17px] h-[17px] text-[#C8105B]" />
             {wishlist.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-[#0D8A8A] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 bg-[#C8105B] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {wishlist.length}
               </span>
             )}
@@ -98,18 +117,20 @@ export function Navbar() {
 
           <button
             onClick={() => setIsCartOpen(true)}
-            className="relative flex items-center gap-2 px-3 py-2 rounded-full bg-[#FFF7FA] border border-pink-200 text-[#C8105B] hover:bg-[#C8105B] hover:text-white transition font-semibold text-sm"
+            className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f4f4f5] hover:bg-neutral-200/70 transition text-[#0a0a0a]"
+            aria-label="Cart"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span className="hidden sm:inline">Cart</span>
-            <span className="bg-[#C8105B] text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
-              {cartCount}
-            </span>
+            <ShoppingBag className="w-[17px] h-[17px]" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-[#0a0a0a] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </button>
 
           <Link
             href="/admin"
-            className="hidden lg:flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-full border border-slate-200 text-slate-600 hover:border-[#0D8A8A] hover:text-[#0D8A8A] transition"
+            className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-[#0a0a0a] hover:bg-[#C8105B] text-white text-xs font-semibold transition"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Admin</span>
@@ -117,79 +138,63 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Desktop Navigation */}
-      <nav className="hidden md:block border-t border-slate-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 h-11 flex items-center justify-between text-sm font-semibold">
-          <div className="flex items-center gap-7">
-            <Link href="/" className="text-[#1E293B] hover:text-[#C8105B] transition">
-              Home
-            </Link>
-            <Link href="/shop" className="text-[#1E293B] hover:text-[#C8105B] transition">
-              Shop All
-            </Link>
+      {/* Row 2: Centered Pill Navigation (46px) */}
+      <nav className="hidden md:flex mx-auto max-w-7xl h-[46px] px-4 items-center justify-center gap-2">
+        {NAV_ITEMS.map((item) => {
+          const active = pathname === item.href;
+          return (
             <Link
-              href="/shop?category=cosmetics"
-              className="text-[#1E293B] hover:text-[#C8105B] transition"
+              key={item.href}
+              href={item.href}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+                active
+                  ? "bg-[#0a0a0a] text-white shadow-xs"
+                  : "text-neutral-700 hover:bg-neutral-100 hover:text-[#0a0a0a]"
+              }`}
             >
-              Cosmetics
+              {item.label}
             </Link>
-            <Link
-              href="/shop?category=skincare"
-              className="text-[#1E293B] hover:text-[#C8105B] transition"
-            >
-              Skincare
-            </Link>
-            <Link
-              href="/shop?category=baby-care"
-              className="text-[#1E293B] hover:text-[#C8105B] transition"
-            >
-              Baby Care
-            </Link>
-            <Link href="/categories" className="text-[#0D8A8A] hover:text-[#C8105B] transition">
-              All Categories
-            </Link>
-          </div>
-          <span className="text-xs font-medium text-slate-500">
-            Need help? Hotline: <strong className="text-[#0D8A8A]">+880 1700-000000</strong>
-          </span>
-        </div>
+          );
+        })}
       </nav>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile Dropdown */}
       {mobileMenu && (
-        <div className="md:hidden border-t border-pink-100 bg-white px-4 py-4 space-y-3">
-          <form onSubmit={handleSearch} className="relative">
+        <div className="md:hidden border-t border-neutral-200 bg-white px-4 py-4 space-y-3">
+          <form
+            onSubmit={handleSearch}
+            className="flex items-center h-10 pl-3 pr-1 bg-[#f4f4f5] rounded-xl"
+          >
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products..."
-              className="w-full pl-4 pr-10 py-2 rounded-full border border-slate-200 text-sm"
+              className="flex-1 bg-transparent text-sm outline-none"
             />
-            <button type="submit" className="absolute right-2.5 top-2 text-[#C8105B]">
+            <button
+              type="submit"
+              className="h-8 w-8 rounded-lg bg-[#0a0a0a] text-white flex items-center justify-center"
+            >
               <Search className="w-4 h-4" />
             </button>
           </form>
-          <div className="flex flex-col gap-2 text-sm font-semibold">
-            <Link href="/" onClick={() => setMobileMenu(false)} className="py-1.5">
-              Home
-            </Link>
-            <Link href="/shop" onClick={() => setMobileMenu(false)} className="py-1.5">
-              Shop All
-            </Link>
-            <Link href="/shop?category=cosmetics" onClick={() => setMobileMenu(false)} className="py-1.5">
-              Cosmetics
-            </Link>
-            <Link href="/shop?category=skincare" onClick={() => setMobileMenu(false)} className="py-1.5">
-              Skincare
-            </Link>
-            <Link href="/shop?category=baby-care" onClick={() => setMobileMenu(false)} className="py-1.5">
-              Baby Care
-            </Link>
-            <Link href="/track-order" onClick={() => setMobileMenu(false)} className="py-1.5 text-[#0D8A8A]">
-              Track Order
-            </Link>
-            <Link href="/admin" onClick={() => setMobileMenu(false)} className="py-1.5 text-[#C8105B]">
+          <div className="flex flex-col gap-1.5 text-sm font-semibold">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenu(false)}
+                className="py-2 px-3 rounded-xl hover:bg-neutral-100"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenu(false)}
+              className="py-2 px-3 rounded-xl bg-[#0a0a0a] text-white text-center mt-1"
+            >
               Admin Panel
             </Link>
           </div>
