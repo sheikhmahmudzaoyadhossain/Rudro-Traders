@@ -86,7 +86,13 @@ const NAV_GROUPS: NavGroup[] = [
     icon: Truck,
     badgeClass: "bg-indigo-50 text-indigo-600",
     activeClass: "bg-indigo-600 text-white",
-    children: [{ href: "/admin/shipping", label: "Shipping Zones", icon: Truck }],
+    children: [
+      { href: "/admin/courier/steadfast-orders", label: "Steadfast Orders", icon: Package },
+      { href: "/admin/courier/steadfast", label: "Steadfast", icon: Truck },
+      { href: "/admin/courier/pathao-orders", label: "Pathao Orders", icon: Package },
+      { href: "/admin/courier/pathao", label: "Pathao Courier", icon: Truck },
+      { href: "/admin/shipping", label: "Shipping Zones", icon: Truck },
+    ],
   },
   {
     id: "reports",
@@ -325,7 +331,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center justify-between px-1 pt-1 border-t border-neutral-100 dark:border-zinc-800">
             <Link
-              href="/admin/settings"
+              href="/admin/profile"
               className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-[#C8105B]"
             >
               <User className="w-3.5 h-3.5" />

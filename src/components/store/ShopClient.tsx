@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Home, LayoutGrid, List, Search, SlidersHorizontal } from "lucide-react";
 import type { Brand, Category, Product } from "@/lib/supabase/types";
 import { ProductCard } from "./ProductCard";
+import { useStore } from "@/context/StoreContext";
 
 export function ShopClient({
   products,
@@ -18,6 +19,7 @@ export function ShopClient({
   initialCategory?: string;
   initialSearch?: string;
 }) {
+  const { t } = useStore();
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [search, setSearch] = useState(initialSearch);
   const [sortBy, setSortBy] = useState("featured");
@@ -66,8 +68,12 @@ export function ShopClient({
       </div>
 
       <div className="mb-6">
-        <h1 className="text-2xl md:text-3xl font-extrabold text-[#0a0a0a]">Shop All Products</h1>
-        <p className="text-sm text-neutral-500 mt-1">{filtered.length} products found</p>
+        <h1 className="text-2xl md:text-3xl font-extrabold text-[#0a0a0a] dark:text-white">
+          {t.shopAllProducts}
+        </h1>
+        <p className="text-sm text-neutral-500 mt-1">
+          {filtered.length} {t.productsFound}
+        </p>
       </div>
 
       {/* Filter Toolbar matching shop.png */}
@@ -88,7 +94,7 @@ export function ShopClient({
           onChange={(e) => setSelectedCategory(e.target.value)}
           className="px-4 py-2.5 rounded-xl border border-neutral-200 text-sm font-medium bg-white focus:outline-none"
         >
-          <option value="">All Categories</option>
+          <option value="">{t.allCategories}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.slug}>
               {c.name}

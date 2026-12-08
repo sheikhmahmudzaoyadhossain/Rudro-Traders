@@ -14,11 +14,68 @@ body {
   background-color: #ffffff;
   color: #1E293B;
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Global Dark Mode Surfaces so every storefront & admin view turns dark cleanly */
+html.dark,
 html.dark body {
+  background-color: #09090b !important;
+  color: #f4f4f5 !important;
+}
+
+html.dark .bg-white {
+  background-color: #18181b !important;
+}
+
+html.dark .bg-\[\#fafafa\],
+html.dark .bg-slate-50,
+html.dark .bg-neutral-50 {
+  background-color: #09090b !important;
+}
+
+html.dark .bg-\[\#FFF7FA\],
+html.dark .bg-\[\#eef7f4\],
+html.dark .bg-\[\#eef5fa\],
+html.dark .bg-\[\#f4f1fa\],
+html.dark .bg-\[\#f7f4ee\] {
+  background-color: #18181b !important;
+}
+
+html.dark .text-\[\#0a0a0a\],
+html.dark .text-\[\#1E293B\],
+html.dark .text-neutral-800,
+html.dark .text-neutral-700,
+html.dark .text-slate-700 {
+  color: #f4f4f5 !important;
+}
+
+html.dark .text-neutral-600,
+html.dark .text-neutral-500,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #a1a1aa !important;
+}
+
+html.dark .border-neutral-200,
+html.dark .border-neutral-100,
+html.dark .border-pink-100,
+html.dark .border-slate-200,
+html.dark .border-slate-100 {
+  border-color: #27272a !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
   background-color: #09090b;
   color: #f4f4f5;
+  border-color: #3f3f46;
+}
+
+html.dark aside {
+  background-color: #111113 !important;
+  border-color: #27272a !important;
 }
 
 @media print {
