@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #C8105B;
+  --brand-primary-hover: #a50c4a;
+  --brand-secondary: #0D8A8A;
+  --brand-accent: #D4AF37;
+  --brand-blush: #FFF7FA;
+  --brand-slate: #1E293B;
+}
+
+body {
+  background-color: #ffffff;
+  color: #1E293B;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
