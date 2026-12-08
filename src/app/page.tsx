@@ -10,12 +10,8 @@ import {
 import { StoreShell } from "@/components/store/StoreShell";
 import { HeroSlider } from "@/components/store/HeroSlider";
 import { ProductCard } from "@/components/store/ProductCard";
-import {
-  DEFAULT_HERO_SLIDES,
-  getSiteSettings,
-  getStoreCatalog,
-  type HeroSlide,
-} from "@/lib/data-service";
+import { getSiteSettings, getStoreCatalog } from "@/lib/data-service";
+import { DEFAULT_HERO_SLIDES, type HeroSlide } from "@/lib/theme-defaults";
 
 export const dynamic = "force-dynamic";
 

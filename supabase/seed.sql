@@ -160,7 +160,7 @@ INSERT INTO products (
     'Water, Cocamidopropyl Betaine, PEG-80 Sorbitan Laurate, Glycerin, Chamomile Extract',
     'Pour onto wet washcloth or hand, lather gently over hair and body, and rinse with warm water.',
     890, 740, 480,
-    '["https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&q=80"]'::jsonb,
+    '["https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&q=80"]'::jsonb,
     'active', true, 4.85, 39
   ),
   (

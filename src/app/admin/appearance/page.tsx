@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Layout, Moon, Palette, Save, Sparkles, Sun, Type } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { DEFAULT_APPEARANCE, type AppearanceConfig } from "@/lib/data-service";
+import { DEFAULT_APPEARANCE, type AppearanceConfig } from "@/lib/theme-defaults";
 
 const THEME_PRESETS = [
   { id: "rudro-signature", name: "Rudro Signature", colors: ["#C8105B", "#0D8A8A", "#FFFFFF", "#D4AF37"] },

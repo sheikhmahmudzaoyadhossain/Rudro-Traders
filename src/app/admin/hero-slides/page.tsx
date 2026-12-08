@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { DEFAULT_HERO_SLIDES, type HeroSlide } from "@/lib/data-service";
+import { DEFAULT_HERO_SLIDES, type HeroSlide } from "@/lib/theme-defaults";
 
 export default function AdminHeroSlidesPage() {
   const [slides, setSlides] = useState<HeroSlide[]>(DEFAULT_HERO_SLIDES);
