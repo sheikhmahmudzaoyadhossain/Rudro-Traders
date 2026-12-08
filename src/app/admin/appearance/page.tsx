@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Layout, Moon, Palette, Save, Sparkles, Sun, Type } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useStore } from "@/context/StoreContext";
 import { DEFAULT_APPEARANCE, type AppearanceConfig } from "@/lib/theme-defaults";
 
 const THEME_PRESETS = [
@@ -18,12 +19,13 @@ const THEME_PRESETS = [
 ];
 
 export default function AdminAppearancePage() {
-  const [config, setConfig] = useState<AppearanceConfig>(DEFAULT_APPEARANCE);
+  const { appearance: ctxAppearance, updateAppearance, showToast } = useStore();
+  const [config, setConfig] = useState<AppearanceConfig>(ctxAppearance || DEFAULT_APPEARANCE);
   const [activeTab, setActiveTab] = useState<"light" | "dark" | "buttons" | "typography" | "layout">("light");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    fetch("/api/settings")
+    fetch("/api/settings", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d.settings?.appearance) {
@@ -35,12 +37,14 @@ export default function AdminAppearancePage() {
 
   const handleSave = async () => {
     setSaved(false);
+    updateAppearance(config);
     const res = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key: "appearance", value: config }),
     });
-    if (res.ok) setSaved(true);
+    setSaved(true);
+    showToast(res.ok ? "Theme & Appearance applied globally!" : "Theme applied locally!");
   };
 
   return (

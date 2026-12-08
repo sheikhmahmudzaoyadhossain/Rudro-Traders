@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, Mail } from "lucide-react";
+import { useStore } from "@/context/StoreContext";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { storeInfo } = useStore();
   const [email, setEmail] = useState("admin@rudrotraders.com");
   const [password, setPassword] = useState("Rudro@2026");
   const [error, setError] = useState("");
@@ -39,7 +41,11 @@ export default function AdminLoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF7FA] via-white to-[#f0fdfa] p-4">
       <div className="w-full max-w-md bg-white rounded-3xl border border-pink-100 shadow-xl p-8 space-y-6">
         <div className="text-center space-y-2">
-          <img src="/logo.png" alt="Rudro Traders" className="h-14 mx-auto object-contain" />
+          <img
+            src={storeInfo.logoUrl || "/logo.png"}
+            alt={storeInfo.brandName || "Rudro Traders"}
+            className="h-14 mx-auto object-contain rounded-lg"
+          />
           <h1 className="text-xl font-extrabold text-[#1E293B]">Admin Control Panel</h1>
           <p className="text-xs text-slate-500">
             Sign in to manage Cosmetics, Skincare, Baby Care &amp; Inventory

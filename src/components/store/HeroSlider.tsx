@@ -38,7 +38,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           <div className="pt-2">
             <Link
               href={current.ctaLink || "/shop"}
-              className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-[#0f172a] hover:bg-[#C8105B] text-white text-sm font-bold shadow-md transition"
+              className="inline-flex items-center justify-center px-6 py-3 text-white text-sm font-bold shadow-md transition"
+              style={{
+                backgroundColor: "var(--brand-primary, #0f172a)",
+                borderRadius: "var(--btn-radius, 12px)",
+              }}
             >
               {current.ctaText || "Shop Now"}
             </Link>

@@ -128,7 +128,7 @@ const NAV_GROUPS: NavGroup[] = [
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, toggleLang, theme, toggleTheme, showToast } = useStore();
+  const { lang, toggleLang, theme, toggleTheme, showToast, storeInfo } = useStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -205,7 +205,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       >
         <div className="h-16 px-4 border-b border-neutral-100 flex items-center justify-between">
           <Link href="/admin" className="flex items-center">
-            <img src="/logo.png" alt="Rudro Traders" className="h-9 w-auto object-contain" />
+            <img
+              src={storeInfo.logoUrl || "/logo.png"}
+              alt={storeInfo.brandName || "Rudro Traders"}
+              className="h-9 w-auto object-contain rounded"
+            />
           </Link>
           <button
             onClick={() => setSidebarOpen(false)}

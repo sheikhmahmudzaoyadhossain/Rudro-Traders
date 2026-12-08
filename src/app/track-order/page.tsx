@@ -3,10 +3,12 @@
 import React, { useState } from "react";
 import { PackageCheck, Search } from "lucide-react";
 import { StoreShell } from "@/components/store/StoreShell";
+import { useStore } from "@/context/StoreContext";
 import { formatBDT } from "@/lib/format";
 import type { Order } from "@/lib/supabase/types";
 
 export default function TrackOrderPage() {
+  const { t } = useStore();
   const [orderNumber, setOrderNumber] = useState("");
   const [phone, setPhone] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
@@ -40,7 +42,7 @@ export default function TrackOrderPage() {
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="text-center mb-8">
           <PackageCheck className="w-10 h-10 text-[#C8105B] mx-auto mb-2" />
-          <h1 className="text-3xl font-extrabold text-[#1E293B]">Track Your Order</h1>
+          <h1 className="text-3xl font-extrabold text-[#1E293B]">{t.trackYourOrder}</h1>
           <p className="text-sm text-slate-500 mt-1">
             Enter your Rudro Traders order number (e.g. RT-123456-789)
           </p>

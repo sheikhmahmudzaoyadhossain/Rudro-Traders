@@ -2,6 +2,12 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { DICT, type Lang } from "@/lib/i18n";
+import {
+  DEFAULT_APPEARANCE,
+  DEFAULT_STORE_INFO,
+  type AppearanceConfig,
+  type StoreInfoConfig,
+} from "@/lib/theme-defaults";
 
 export interface CartItem {
   product_id: string;
@@ -46,11 +52,23 @@ interface StoreContextValue {
   customer: CustomerProfile | null;
   saveCustomer: (profile: CustomerProfile) => void;
   logoutCustomer: () => void;
+  storeInfo: StoreInfoConfig;
+  updateStoreInfo: (next: Partial<StoreInfoConfig>) => void;
+  appearance: AppearanceConfig;
+  updateAppearance: (next: Partial<AppearanceConfig>) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function StoreProvider({
+  children,
+  initialStoreInfo,
+  initialAppearance,
+}: {
+  children: React.ReactNode;
+  initialStoreInfo?: Partial<StoreInfoConfig>;
+  initialAppearance?: Partial<AppearanceConfig>;
+}) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -58,6 +76,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+  const [storeInfo, setStoreInfo] = useState<StoreInfoConfig>({
+    ...DEFAULT_STORE_INFO,
+    ...initialStoreInfo,
+  });
+  const [appearance, setAppearance] = useState<AppearanceConfig>({
+    ...DEFAULT_APPEARANCE,
+    ...initialAppearance,
+  });
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -67,6 +93,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const savedLang = localStorage.getItem("rt_lang") as Lang | null;
       const savedTheme = localStorage.getItem("rt_theme") as "light" | "dark" | null;
       const savedCust = localStorage.getItem("rt_customer");
+      const savedStoreInfo = localStorage.getItem("rt_store_info");
+      const savedAppearance = localStorage.getItem("rt_appearance");
 
       if (savedCart) setCart(JSON.parse(savedCart));
       if (savedWish) setWishlist(JSON.parse(savedWish));
@@ -76,11 +104,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.toggle("dark", savedTheme === "dark");
       }
       if (savedCust) setCustomer(JSON.parse(savedCust));
+
+      // Hydrate from server first, or localStorage if DB was not migrated
+      if (!initialStoreInfo?.logoUrl && savedStoreInfo) {
+        setStoreInfo((prev) => ({ ...prev, ...JSON.parse(savedStoreInfo) }));
+      }
+      if (!initialAppearance?.preset && savedAppearance) {
+        setAppearance((prev) => ({ ...prev, ...JSON.parse(savedAppearance) }));
+      }
     } catch {
       // ignore
     }
+
+    // Also fetch fresh /api/settings on mount so client always has latest saved values
+    fetch("/api/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.settings?.store_info) {
+          setStoreInfo((prev) => ({ ...prev, ...d.settings.store_info }));
+        }
+        if (d.settings?.appearance) {
+          setAppearance((prev) => ({ ...prev, ...d.settings.appearance }));
+        }
+      })
+      .catch(() => {});
+
     setHydrated(true);
-  }, []);
+  }, [initialAppearance, initialStoreInfo]);
+
+  // Apply live CSS variables, document.title & favicon whenever storeInfo or appearance changes
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--brand-primary", appearance.primaryColor || "#0a0a0a");
+    root.style.setProperty("--brand-accent", appearance.brandAccent || "#C8105B");
+    root.style.setProperty("--brand-secondary", appearance.secondaryAccent || "#0D8A8A");
+    root.style.setProperty("--brand-gold", appearance.goldAccent || "#D4AF37");
+    root.style.setProperty("--card-radius", appearance.cardRadius || "16px");
+    root.style.setProperty("--btn-radius", appearance.buttonRadius || "12px");
+
+    if (storeInfo.seoTitle || storeInfo.brandName) {
+      document.title = storeInfo.seoTitle || `${storeInfo.brandName} | ${storeInfo.tagline}`;
+    }
+
+    const iconHref = storeInfo.faviconUrl || storeInfo.logoUrl || "/logo.png";
+    let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = iconHref;
+  }, [appearance, storeInfo]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -122,6 +196,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCustomer(null);
     localStorage.removeItem("rt_customer");
     showToast("Signed out of account");
+  };
+
+  const updateStoreInfo = (next: Partial<StoreInfoConfig>) => {
+    setStoreInfo((prev) => {
+      const merged = { ...prev, ...next };
+      localStorage.setItem("rt_store_info", JSON.stringify(merged));
+      return merged;
+    });
+  };
+
+  const updateAppearance = (next: Partial<AppearanceConfig>) => {
+    setAppearance((prev) => {
+      const merged = { ...prev, ...next };
+      localStorage.setItem("rt_appearance", JSON.stringify(merged));
+      return merged;
+    });
   };
 
   const addToCart = (item: CartItem, openDrawer = true) => {
@@ -199,6 +289,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         customer,
         saveCustomer,
         logoutCustomer,
+        storeInfo,
+        updateStoreInfo,
+        appearance,
+        updateAppearance,
       }}
     >
       {children}

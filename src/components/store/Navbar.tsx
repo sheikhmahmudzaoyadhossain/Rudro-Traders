@@ -27,6 +27,7 @@ export function Navbar() {
     theme,
     toggleTheme,
     customer,
+    storeInfo,
   } = useStore();
   const [search, setSearch] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -63,8 +64,8 @@ export function Navbar() {
           </button>
           <Link href="/" className="flex items-center shrink-0 group">
             <img
-              src="/logo.png"
-              alt="Rudro Traders"
+              src={storeInfo.logoUrl || "/logo.png"}
+              alt={storeInfo.brandName || "Rudro Traders"}
               className="h-10 md:h-11 w-auto object-contain rounded-lg group-hover:opacity-85 transition-opacity"
             />
           </Link>
@@ -84,7 +85,11 @@ export function Navbar() {
           />
           <button
             type="submit"
-            className="flex items-center justify-center h-9 w-9 rounded-xl bg-[#0a0a0a] dark:bg-[#C8105B] hover:bg-[#C8105B] text-white shadow-sm transition shrink-0"
+            className="flex items-center justify-center h-9 w-9 text-white shadow-sm transition shrink-0"
+            style={{
+              backgroundColor: "var(--brand-primary)",
+              borderRadius: "var(--btn-radius, 12px)",
+            }}
             aria-label="Search"
           >
             <Search className="w-4 h-4" />

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Eye, Printer, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useStore } from "@/context/StoreContext";
 import { formatBDT } from "@/lib/format";
 import type { Order, OrderStatus } from "@/lib/supabase/types";
 
@@ -17,6 +18,7 @@ const STATUSES: OrderStatus[] = [
 ];
 
 export default function AdminOrdersPage() {
+  const { storeInfo } = useStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -152,7 +154,11 @@ export default function AdminOrdersPage() {
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <img src="/logo.png" alt="Rudro Traders" className="h-10 object-contain" />
+                <img
+                  src={storeInfo.logoUrl || "/logo.png"}
+                  alt={storeInfo.brandName || "Rudro Traders"}
+                  className="h-10 object-contain rounded"
+                />
                 <div className="flex items-center gap-2 no-print">
                   <button
                     onClick={() => window.print()}

@@ -44,7 +44,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <div
       className="group relative overflow-hidden border border-[#e0e0e0] dark:border-zinc-800 bg-[#f5f5f5]/60 dark:bg-zinc-900 transition-colors duration-300 hover:border-[#0a0a0a] dark:hover:border-zinc-600 h-full flex flex-col"
-      style={{ borderRadius: "16px" }}
+      style={{ borderRadius: "var(--card-radius, 16px)" }}
     >
       <Link
         href={`/product/${product.slug}`}
@@ -129,7 +129,11 @@ export function ProductCard({ product }: { product: Product }) {
           <button
             onClick={() => handleAdd(true)}
             disabled={isOutOfStock}
-            className="w-full flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#0a0a0a] dark:bg-[#C8105B] hover:bg-[#C8105B] text-white text-xs font-semibold transition disabled:opacity-40"
+            className="w-full flex items-center justify-center gap-1.5 py-2 px-2 text-white text-xs font-semibold transition disabled:opacity-40"
+            style={{
+              backgroundColor: "var(--brand-primary, #0a0a0a)",
+              borderRadius: "var(--btn-radius, 12px)",
+            }}
           >
             <Zap className="w-3.5 h-3.5" />
             <span>{t.buyNow}</span>

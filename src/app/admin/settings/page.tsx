@@ -6,33 +6,16 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { useStore } from "@/context/StoreContext";
 
 export default function AdminSettingsPage() {
-  const { showToast } = useStore();
+  const { showToast, storeInfo: ctxStoreInfo, updateStoreInfo } = useStore();
   const [activeTab, setActiveTab] = useState<
     "branding" | "logo" | "seo" | "typography" | "chat" | "placeholders"
   >("branding");
 
-  const [storeInfo, setStoreInfo] = useState({
-    brandName: "Rudro Traders",
-    tagline: "COSMETICS • SKINCARE • BABY CARE",
-    showTagline: true,
-    taglineFontSize: "10",
-    brandingStyle: "logo",
-    phone: "+880 1700-000000",
-    whatsapp: "8801700000000",
-    email: "support@rudrotraders.com",
-    address: "House 12, Road 4, Dhanmondi, Dhaka 1205, Bangladesh",
-    logoUrl: "/logo.png",
-    faviconUrl: "/logo.png",
-    seoTitle: "Rudro Traders | Cosmetics • Skincare • Baby Care",
-    seoDescription: "100% Authentic Cosmetics, Skincare & Baby Care delivered across Bangladesh.",
-    headingFont: "DM Sans",
-    bodyFont: "DM Sans",
-    searchPlaceholder: "Search cosmetics, skincare, baby care...",
-  });
+  const [storeInfo, setStoreInfo] = useState(ctxStoreInfo);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    fetch("/api/settings")
+    fetch("/api/settings", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d.settings?.store_info) {
@@ -47,10 +30,23 @@ export default function AdminSettingsPage() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setStoreInfo((prev) => ({ ...prev, [field]: reader.result as string }));
-        showToast(`${field === "logoUrl" ? "Logo" : "Favicon"} ready — click Save Changes to apply!`);
-      }
+      if (typeof reader.result !== "string") return;
+      const img = new Image();
+      img.onload = () => {
+        const maxW = field === "faviconUrl" ? 128 : 420;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/png");
+          setStoreInfo((prev) => ({ ...prev, [field]: compressed }));
+          showToast(`${field === "logoUrl" ? "Logo" : "Favicon"} ready — click Save Changes to apply!`);
+        }
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -58,6 +54,7 @@ export default function AdminSettingsPage() {
   const handleSave = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setSaved(false);
+    updateStoreInfo(storeInfo);
     const res = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -65,7 +62,10 @@ export default function AdminSettingsPage() {
     });
     if (res.ok) {
       setSaved(true);
-      showToast("Site settings saved!");
+      showToast("Site settings saved & applied globally!");
+    } else {
+      setSaved(true);
+      showToast("Applied locally (run Supabase migrations for cloud persistence).");
     }
   };
 

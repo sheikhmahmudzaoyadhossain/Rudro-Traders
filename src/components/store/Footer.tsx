@@ -6,7 +6,7 @@ import { useStore } from "@/context/StoreContext";
 import { clearAppCache } from "@/lib/cache-utils";
 
 export function Footer() {
-  const { t, showToast } = useStore();
+  const { t, showToast, storeInfo } = useStore();
 
   return (
     <footer className="border-t border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-[#0a0a0a] dark:text-zinc-100 mt-auto pb-20 md:pb-0 no-print">
@@ -15,14 +15,13 @@ export function Footer() {
           {/* Left 40% */}
           <div className="w-full md:w-[40%] shrink-0 space-y-3">
             <img
-              src="/logo.png"
-              alt="Rudro Traders"
+              src={storeInfo.logoUrl || "/logo.png"}
+              alt={storeInfo.brandName || "Rudro Traders"}
               className="w-40 h-auto object-contain rounded-lg"
             />
             <p className="text-xs leading-relaxed text-neutral-500 dark:text-zinc-400">
-              Rudro Traders is your trusted destination for 100% authentic Cosmetics,
-              dermatologist-tested Skincare, and gentle Baby Care essentials. Our goal is to bring
-              safe, genuine beauty and care to every family across Bangladesh.
+              {storeInfo.brandName || "Rudro Traders"} — {storeInfo.seoDescription ||
+                "Your trusted destination for 100% authentic Cosmetics, dermatologist-tested Skincare, and gentle Baby Care essentials across Bangladesh."}
             </p>
           </div>
 
@@ -68,11 +67,11 @@ export function Footer() {
               <ul className="space-y-2.5 text-sm">
                 <li className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-[#0D8A8A] shrink-0" />
-                  <span>+880 1700-000000</span>
+                  <span>{storeInfo.phone || "+880 1700-000000"}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-[#C8105B] shrink-0 mt-0.5" />
-                  <span>House 12, Road 4, Dhanmondi, Dhaka 1205</span>
+                  <span>{storeInfo.address || "House 12, Road 4, Dhanmondi, Dhaka 1205"}</span>
                 </li>
               </ul>
             </div>
@@ -125,8 +124,8 @@ export function Footer() {
 
         {/* Bottom Copyright */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-400 gap-2">
-          <p>{new Date().getFullYear()} Rudro Traders. All rights reserved</p>
-          <p className="font-semibold text-[#0D8A8A]">COSMETICS • SKINCARE • BABY CARE</p>
+          <p>{new Date().getFullYear()} {storeInfo.brandName || "Rudro Traders"}. All rights reserved</p>
+          <p className="font-semibold text-[#0D8A8A]">{storeInfo.tagline || "COSMETICS • SKINCARE • BABY CARE"}</p>
         </div>
       </div>
     </footer>

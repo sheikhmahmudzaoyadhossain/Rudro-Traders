@@ -10,7 +10,7 @@ import type { Order, ShippingZone } from "@/lib/supabase/types";
 import { DEMO_SHIPPING_ZONES } from "@/lib/supabase/demo-data";
 
 export default function CheckoutPage() {
-  const { cart, cartSubtotal, clearCart, showToast } = useStore();
+  const { cart, cartSubtotal, clearCart, showToast, storeInfo, t } = useStore();
   const [zones, setZones] = useState<ShippingZone[]>(DEMO_SHIPPING_ZONES);
   const [selectedZoneId, setSelectedZoneId] = useState<string>(DEMO_SHIPPING_ZONES[0].id);
 
@@ -113,7 +113,11 @@ export default function CheckoutPage() {
         <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="bg-white rounded-3xl border border-pink-100 shadow-lg p-6 md:p-10 space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-6">
-              <img src="/logo.png" alt="Rudro Traders" className="h-12 w-auto object-contain" />
+              <img
+                src={storeInfo.logoUrl || "/logo.png"}
+                alt={storeInfo.brandName || "Rudro Traders"}
+                className="h-12 w-auto object-contain rounded-lg"
+              />
               <div className="text-right">
                 <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" /> Order Confirmed
@@ -197,25 +201,25 @@ export default function CheckoutPage() {
   return (
     <StoreShell>
       <div className="max-w-6xl mx-auto px-4 py-10">
-        <h1 className="text-2xl md:text-3xl font-extrabold text-[#1E293B] mb-8">Checkout</h1>
+        <h1 className="text-2xl md:text-3xl font-extrabold text-[#1E293B] mb-8">{t.checkout}</h1>
 
         {cart.length === 0 ? (
           <div className="text-center py-20 bg-[#FFF7FA] rounded-3xl border border-pink-100 space-y-4">
             <ShoppingBag className="w-12 h-12 text-pink-300 mx-auto" />
-            <h2 className="text-lg font-bold text-[#1E293B]">Your cart is empty</h2>
+            <h2 className="text-lg font-bold text-[#1E293B]">{t.emptyCart}</h2>
             <p className="text-sm text-slate-500">Add some products before checking out.</p>
             <Link
               href="/shop"
               className="inline-block px-6 py-3 rounded-full bg-[#C8105B] text-white font-bold text-sm"
             >
-              Continue Shopping
+              {t.continueShopping}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-6 bg-white p-6 rounded-2xl border border-pink-100 shadow-2xs">
               <h2 className="text-lg font-bold text-[#1E293B] border-b border-slate-100 pb-3">
-                Delivery Information
+                {t.deliveryInfo}
               </h2>
 
               {error && (

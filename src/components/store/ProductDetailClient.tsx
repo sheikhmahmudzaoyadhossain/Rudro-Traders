@@ -18,7 +18,7 @@ import { formatBDT, getDiscountPercent } from "@/lib/format";
 import { useStore } from "@/context/StoreContext";
 
 export function ProductDetailClient({ product }: { product: Product }) {
-  const { addToCart, wishlist, toggleWishlist } = useStore();
+  const { addToCart, wishlist, toggleWishlist, t } = useStore();
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(product.images?.[0] || "/logo.png");
@@ -133,7 +133,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   : "bg-emerald-50 text-emerald-700"
               }`}
             >
-              {isOutOfStock ? "Out of Stock" : `In Stock (${availableStock} available)`}
+              {isOutOfStock ? t.outOfStock : `${t.inStock} (${availableStock} ${t.available})`}
             </span>
           </div>
 
@@ -216,14 +216,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl border-2 border-[#C8105B] text-[#C8105B] hover:bg-[#FFF7FA] font-bold text-sm transition disabled:opacity-40"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Add to Cart</span>
+                <span>{t.addToCart}</span>
               </button>
               <button
                 onClick={() => handleAction(true)}
                 disabled={isOutOfStock}
                 className="py-3.5 px-6 rounded-xl bg-[#C8105B] hover:bg-[#a50c4a] text-white font-bold text-sm shadow-lg shadow-pink-200 transition disabled:opacity-40"
               >
-                Buy Now — {formatBDT(effectivePrice * quantity)}
+                {t.buyNow} — {formatBDT(effectivePrice * quantity)}
               </button>
             </div>
 
@@ -234,7 +234,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#0D8A8A] hover:bg-[#096d6d] text-white font-bold text-sm transition"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>Order via WhatsApp</span>
+              <span>{t.whatsappOrder}</span>
             </a>
           </div>
 
@@ -255,9 +255,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
       <div className="mt-14 border-t border-pink-100 pt-8">
         <div className="flex gap-6 border-b border-slate-200 mb-6">
           {[
-            { id: "description", label: "Description & Ingredients" },
-            { id: "usage", label: "Usage & Skin Type" },
-            { id: "shipping", label: "Shipping & Delivery" },
+            { id: "description", label: t.descIngredients },
+            { id: "usage", label: t.usageSkin },
+            { id: "shipping", label: t.shippingDelivery },
           ].map((tab) => (
             <button
               key={tab.id}

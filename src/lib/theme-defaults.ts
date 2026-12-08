@@ -22,6 +22,44 @@ export interface AppearanceConfig {
   buttonRadius: string;
 }
 
+export interface StoreInfoConfig {
+  brandName: string;
+  tagline: string;
+  showTagline: boolean;
+  taglineFontSize: string;
+  brandingStyle: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  logoUrl: string;
+  faviconUrl: string;
+  seoTitle: string;
+  seoDescription: string;
+  headingFont: string;
+  bodyFont: string;
+  searchPlaceholder: string;
+}
+
+export const DEFAULT_STORE_INFO: StoreInfoConfig = {
+  brandName: "Rudro Traders",
+  tagline: "COSMETICS • SKINCARE • BABY CARE",
+  showTagline: true,
+  taglineFontSize: "10",
+  brandingStyle: "logo",
+  phone: "+880 1700-000000",
+  whatsapp: "8801700000000",
+  email: "support@rudrotraders.com",
+  address: "House 12, Road 4, Dhanmondi, Dhaka 1205, Bangladesh",
+  logoUrl: "/logo.png",
+  faviconUrl: "/logo.png",
+  seoTitle: "Rudro Traders | Cosmetics • Skincare • Baby Care",
+  seoDescription: "100% Authentic Cosmetics, Skincare & Baby Care delivered across Bangladesh.",
+  headingFont: "DM Sans",
+  bodyFont: "DM Sans",
+  searchPlaceholder: "Search cosmetics, skincare, baby care...",
+};
+
 export const DEFAULT_APPEARANCE: AppearanceConfig = {
   preset: "rudro-signature",
   primaryColor: "#0a0a0a",
