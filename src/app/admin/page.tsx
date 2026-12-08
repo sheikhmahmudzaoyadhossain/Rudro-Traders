@@ -13,6 +13,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useStore } from "@/context/StoreContext";
+import { clearAppCache } from "@/lib/cache-utils";
 import { formatBDT } from "@/lib/format";
 import type { InventoryStock, Order, StockHistoryEntry } from "@/lib/supabase/types";
 
@@ -34,6 +36,7 @@ interface DashboardData {
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
+  const { showToast } = useStore();
 
   useEffect(() => {
     fetch("/api/admin/dashboard")
@@ -54,7 +57,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => window.location.reload()}
+              onClick={() => clearAppCache(showToast)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 bg-white text-xs font-semibold hover:bg-neutral-50"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Clear Cache

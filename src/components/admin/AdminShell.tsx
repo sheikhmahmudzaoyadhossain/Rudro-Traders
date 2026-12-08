@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useStore } from "@/context/StoreContext";
 import {
   ArrowLeftRight,
   BarChart3,
@@ -11,7 +12,6 @@ import {
   ChevronRight,
   Eye,
   FolderTree,
-  Globe,
   History,
   LayoutDashboard,
   LayoutTemplate,
@@ -27,12 +27,14 @@ import {
   Settings,
   ShoppingCart,
   SlidersHorizontal,
+  Sun,
   Tag,
   Truck,
   User,
   Users,
   Warehouse,
   X,
+  Globe,
 } from "lucide-react";
 
 interface NavChild {
@@ -120,14 +122,30 @@ const NAV_GROUPS: NavGroup[] = [
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, toggleLang, theme, toggleTheme, showToast } = useStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [syncedAt, setSyncedAt] = useState("Synced");
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     sales: true,
     inventory: true,
     website: true,
   });
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      await fetch("/api/revalidate", { method: "POST" }).catch(() => {});
+      router.refresh();
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setSyncedAt(`Synced ${timeStr}`);
+      showToast("Data synced & refreshed!");
+    } finally {
+      setTimeout(() => setSyncing(false), 500);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/admin/auth")
@@ -279,31 +297,40 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Bottom Utility Bar matching admin-dashboard.png */}
-        <div className="p-3 border-t border-neutral-200 space-y-2">
-          <div className="flex items-center justify-between text-xs text-neutral-600 px-1">
+        <div className="p-3 border-t border-neutral-200 dark:border-zinc-800 space-y-2">
+          <div className="flex items-center justify-between text-xs text-neutral-600 dark:text-zinc-300 px-1">
             <button
               type="button"
-              onClick={() => document.documentElement.classList.toggle("dark")}
-              className="flex items-center gap-1.5 hover:text-[#0a0a0a]"
+              onClick={toggleTheme}
+              className="flex items-center gap-1.5 hover:text-[#0a0a0a] dark:hover:text-white"
             >
-              <Moon className="w-3.5 h-3.5" />
-              <span>Dark</span>
+              {theme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
-            <span className="px-2 py-0.5 rounded bg-neutral-100 font-bold text-[11px]">EN</span>
             <button
               type="button"
-              onClick={() => window.location.reload()}
-              className="p-1 hover:bg-neutral-100 rounded"
-              title="Refresh"
+              onClick={toggleLang}
+              className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-zinc-800 font-bold text-[11px] hover:bg-neutral-200"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              {lang === "en" ? "EN" : "বাং"}
+            </button>
+            <button
+              type="button"
+              onClick={handleSync}
+              className="p-1 hover:bg-neutral-100 dark:hover:bg-zinc-800 rounded"
+              title="Refresh & Sync"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin text-[#C8105B]" : ""}`} />
             </button>
           </div>
-          <div className="flex items-center justify-between px-1 pt-1 border-t border-neutral-100">
-            <div className="flex items-center gap-2 text-xs font-semibold text-neutral-700">
+          <div className="flex items-center justify-between px-1 pt-1 border-t border-neutral-100 dark:border-zinc-800">
+            <Link
+              href="/admin/settings"
+              className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-[#C8105B]"
+            >
               <User className="w-3.5 h-3.5" />
               <span>Profile</span>
-            </div>
+            </Link>
             <button
               onClick={handleLogout}
               className="text-red-500 hover:text-red-700 p-1 rounded"
@@ -330,10 +357,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Synced
-            </span>
+            <button
+              type="button"
+              onClick={handleSync}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition"
+            >
+              <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${syncing ? "animate-ping" : ""}`} />
+              {syncing ? "Syncing..." : syncedAt}
+            </button>
             <Link
               href="/"
               target="_blank"
@@ -344,7 +375,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={handleSync}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0a0a0a] hover:bg-[#C8105B] text-white text-xs font-semibold transition"
             >
               <Save className="w-3.5 h-3.5" />

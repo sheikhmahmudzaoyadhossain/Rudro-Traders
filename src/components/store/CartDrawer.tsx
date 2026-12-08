@@ -13,21 +13,22 @@ export function CartDrawer() {
     updateQuantity,
     removeFromCart,
     cartSubtotal,
+    t,
   } = useStore();
 
   if (!isCartOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs no-print">
-      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
-        <div className="px-5 py-4 border-b border-pink-100 flex items-center justify-between bg-[#FFF7FA]">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-950 h-full flex flex-col shadow-2xl border-l dark:border-zinc-800">
+        <div className="px-5 py-4 border-b border-pink-100 dark:border-zinc-800 flex items-center justify-between bg-[#FFF7FA] dark:bg-zinc-900">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[#C8105B]" />
-            <h3 className="font-bold text-lg text-[#1E293B]">Your Shopping Bag</h3>
+            <h3 className="font-bold text-lg text-[#1E293B] dark:text-white">{t.yourBag}</h3>
           </div>
           <button
             onClick={() => setIsCartOpen(false)}
-            className="p-1.5 rounded-full hover:bg-pink-100 text-slate-600"
+            className="p-1.5 rounded-full hover:bg-pink-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300"
             aria-label="Close cart"
           >
             <X className="w-5 h-5" />
@@ -38,20 +39,20 @@ export function CartDrawer() {
           {cart.length === 0 ? (
             <div className="text-center py-16 space-y-3">
               <ShoppingBag className="w-12 h-12 text-pink-200 mx-auto" />
-              <p className="text-slate-500 font-medium">Your cart is empty</p>
+              <p className="text-slate-500 dark:text-zinc-400 font-medium">{t.emptyCart}</p>
               <Link
                 href="/shop"
                 onClick={() => setIsCartOpen(false)}
                 className="inline-block px-5 py-2.5 rounded-full bg-[#C8105B] text-white text-sm font-semibold hover:bg-[#a50c4a] transition"
               >
-                Explore Products
+                {t.exploreProducts}
               </Link>
             </div>
           ) : (
             cart.map((item) => (
               <div
                 key={`${item.product_id}-${item.variant_id || "base"}`}
-                className="flex gap-3.5 p-3 rounded-xl border border-slate-100 bg-white shadow-2xs"
+                className="flex gap-3.5 p-3 rounded-xl border border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
               >
                 <img
                   src={item.image || "/logo.png"}
@@ -62,7 +63,7 @@ export function CartDrawer() {
                   <Link
                     href={`/product/${item.slug}`}
                     onClick={() => setIsCartOpen(false)}
-                    className="font-semibold text-sm text-[#1E293B] hover:text-[#C8105B] line-clamp-2"
+                    className="font-semibold text-sm text-[#1E293B] dark:text-white hover:text-[#C8105B] line-clamp-2"
                   >
                     {item.product_name}
                   </Link>
@@ -76,12 +77,12 @@ export function CartDrawer() {
                   </p>
 
                   <div className="flex items-center justify-between mt-2">
-                    <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                    <div className="flex items-center border border-slate-200 dark:border-zinc-700 rounded-lg overflow-hidden">
                       <button
                         onClick={() =>
                           updateQuantity(item.product_id, item.variant_id, item.quantity - 1)
                         }
-                        className="p-1.5 hover:bg-slate-100"
+                        className="p-1.5 hover:bg-slate-100 dark:hover:bg-zinc-800"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -91,7 +92,7 @@ export function CartDrawer() {
                         onClick={() =>
                           updateQuantity(item.product_id, item.variant_id, item.quantity + 1)
                         }
-                        className="p-1.5 hover:bg-slate-100"
+                        className="p-1.5 hover:bg-slate-100 dark:hover:bg-zinc-800"
                         aria-label="Increase quantity"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -112,22 +113,20 @@ export function CartDrawer() {
         </div>
 
         {cart.length > 0 && (
-          <div className="p-5 border-t border-pink-100 bg-[#FFF7FA] space-y-3">
+          <div className="p-5 border-t border-pink-100 dark:border-zinc-800 bg-[#FFF7FA] dark:bg-zinc-900 space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600 font-medium">Subtotal</span>
-              <span className="text-lg font-extrabold text-[#1E293B]">
+              <span className="text-slate-600 dark:text-zinc-400 font-medium">{t.subtotal}</span>
+              <span className="text-lg font-extrabold text-[#1E293B] dark:text-white">
                 {formatBDT(cartSubtotal)}
               </span>
             </div>
-            <p className="text-xs text-slate-500">
-              Delivery charge &amp; coupon discounts calculated at checkout.
-            </p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">{t.checkoutNote}</p>
             <Link
               href="/checkout"
               onClick={() => setIsCartOpen(false)}
               className="block w-full py-3 rounded-xl bg-[#C8105B] hover:bg-[#a50c4a] text-white font-bold text-center text-sm shadow-md transition"
             >
-              Proceed to Checkout
+              {t.proceedCheckout}
             </Link>
           </div>
         )}

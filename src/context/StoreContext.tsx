@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { DICT, type Lang } from "@/lib/i18n";
 
 export interface CartItem {
   product_id: string;
@@ -13,6 +14,13 @@ export interface CartItem {
   unit_price: number;
   quantity: number;
   max_stock: number;
+}
+
+export interface CustomerProfile {
+  fullName: string;
+  phone: string;
+  email: string;
+  address: string;
 }
 
 interface StoreContextValue {
@@ -29,6 +37,15 @@ interface StoreContextValue {
   cartSubtotal: number;
   toast: string | null;
   showToast: (msg: string) => void;
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  toggleLang: () => void;
+  t: (typeof DICT)["en"] | (typeof DICT)["bn"];
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+  customer: CustomerProfile | null;
+  saveCustomer: (profile: CustomerProfile) => void;
+  logoutCustomer: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -38,14 +55,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [lang, setLangState] = useState<Lang>("en");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem("rt_cart");
       const savedWish = localStorage.getItem("rt_wishlist");
+      const savedLang = localStorage.getItem("rt_lang") as Lang | null;
+      const savedTheme = localStorage.getItem("rt_theme") as "light" | "dark" | null;
+      const savedCust = localStorage.getItem("rt_customer");
+
       if (savedCart) setCart(JSON.parse(savedCart));
       if (savedWish) setWishlist(JSON.parse(savedWish));
+      if (savedLang === "bn" || savedLang === "en") setLangState(savedLang);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setTheme(savedTheme);
+        document.documentElement.classList.toggle("dark", savedTheme === "dark");
+      }
+      if (savedCust) setCustomer(JSON.parse(savedCust));
     } catch {
       // ignore
     }
@@ -65,6 +95,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2600);
+  };
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    localStorage.setItem("rt_lang", l);
+    showToast(l === "bn" ? "ভাষা বাংলায় পরিবর্তন করা হয়েছে" : "Language switched to English");
+  };
+
+  const toggleLang = () => setLang(lang === "en" ? "bn" : "en");
+
+  const toggleTheme = () => {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    localStorage.setItem("rt_theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+  };
+
+  const saveCustomer = (profile: CustomerProfile) => {
+    setCustomer(profile);
+    localStorage.setItem("rt_customer", JSON.stringify(profile));
+    showToast("Profile saved!");
+  };
+
+  const logoutCustomer = () => {
+    setCustomer(null);
+    localStorage.removeItem("rt_customer");
+    showToast("Signed out of account");
   };
 
   const addToCart = (item: CartItem, openDrawer = true) => {
@@ -133,11 +190,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cartSubtotal,
         toast,
         showToast,
+        lang,
+        setLang,
+        toggleLang,
+        t: DICT[lang],
+        theme,
+        toggleTheme,
+        customer,
+        saveCustomer,
+        logoutCustomer,
       }}
     >
       {children}
       {toast && (
-        <div className="fixed bottom-20 md:bottom-6 right-4 z-[60] bg-[#1E293B] text-white px-4 py-2.5 rounded-xl shadow-lg border border-[#D4AF37]/40 text-sm font-medium animate-fade-in">
+        <div className="fixed bottom-20 md:bottom-6 right-4 z-[60] bg-[#1E293B] dark:bg-white dark:text-[#0a0a0a] text-white px-4 py-2.5 rounded-xl shadow-lg border border-[#D4AF37]/40 text-sm font-medium">
           {toast}
         </div>
       )}

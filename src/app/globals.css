@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --brand-primary: #C8105B;
@@ -13,6 +14,11 @@ body {
   background-color: #ffffff;
   color: #1E293B;
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+html.dark body {
+  background-color: #09090b;
+  color: #f4f4f5;
 }
 
 @media print {
